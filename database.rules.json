@@ -1,0 +1,140 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "telemetry": {
+      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || auth.provider === 'password')",
+      "master": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+        ".validate": "newData.hasChildren(['ts', 'uptime_s', 'battery_pct', 'wifi_connected', 'firebase_ok', 'active_vector'])",
+        "ts": { ".validate": "newData.isNumber()" },
+        "uptime_s": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "battery_pct": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "wifi_connected": { ".validate": "newData.isBoolean()" },
+        "firebase_ok": { ".validate": "newData.isBoolean()" },
+        "active_vector": { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "$other": { ".validate": false }
+      },
+      "node_a": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+        ".validate": "newData.hasChildren(['ts', 'alive', 'active_task'])",
+        "ts": { ".validate": "newData.isNumber()" },
+        "alive": { ".validate": "newData.isBoolean()" },
+        "active_task": { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "$other": { ".validate": false }
+      },
+      "node_b": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+        ".validate": "newData.hasChildren(['ts', 'alive', 'reader_status'])",
+        "ts": { ".validate": "newData.isNumber()" },
+        "alive": { ".validate": "newData.isBoolean()" },
+        "reader_status": { ".validate": "newData.isString() && (newData.val() === 'NORMAL' || newData.val() === 'TIMEOUT' || newData.val() === 'ERROR')" },
+        "$other": { ".validate": false }
+      }
+    },
+    "monitoring": {
+      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || auth.provider === 'password')",
+      "wifi": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+        "mode_lock": {
+          "status": { ".validate": "newData.isString() && (newData.val() === 'UNLOCKED' || newData.val() === 'LOCKED')" },
+          "target_ssid": { ".validate": "newData.isString() && newData.val().length <= 64" },
+          "target_bssid": { ".validate": "newData.isString() && newData.val().length <= 32" },
+          "target_channel": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 196" },
+          "ts_locked": { ".validate": "newData.isNumber()" }
+        },
+        "ap_scan": {
+          ".indexOn": ["ts_last_seen"],
+          ".write": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous') || (!newData.exists() && (auth.token.firebase.sign_in_provider === 'password' || auth.provider === 'password')))",
+          "$bssidKey": {
+            ".write": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous') || (!newData.exists() && (auth.token.firebase.sign_in_provider === 'password' || auth.provider === 'password')))",
+            "ssid": { ".validate": "newData.isString() && newData.val().length <= 64" },
+            "bssid": { ".validate": "newData.isString() && newData.val().length <= 32" },
+            "channel": { ".validate": "newData.isNumber()" },
+            "security_type": { ".validate": "newData.isString()" },
+            "pmf_status": { ".validate": "newData.isString()" },
+            "rssi_avg": { ".validate": "newData.isNumber()" },
+            "ts_last_seen": { ".validate": "newData.isNumber()" }
+          }
+        },
+        "probe_scan": {
+          ".indexOn": ["ts"],
+          ".write": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous') || (!newData.exists() && (auth.token.firebase.sign_in_provider === 'password' || auth.provider === 'password')))",
+          "$tsKey": {
+            ".write": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous') || (!newData.exists() && (auth.token.firebase.sign_in_provider === 'password' || auth.provider === 'password')))",
+            "mac_src": { ".validate": "newData.isString()" },
+            "ssid_looking_for": { ".validate": "newData.isString()" },
+            "rssi": { ".validate": "newData.isNumber()" },
+            "channel": { ".validate": "newData.isNumber()" },
+            "appearances_60s": { ".validate": "newData.isNumber()" },
+            "ts": { ".validate": "newData.isNumber()" }
+          }
+        },
+        "beacon_flood": {
+          "ssid_count_active": { ".validate": "newData.isNumber()" },
+          "frame_rate_per_s": { ".validate": "newData.isNumber()" },
+          "node": { ".validate": "newData.isString()" },
+          "status": { ".validate": "newData.isString()" }
+        },
+        "deauth": {
+          "target_bssid": { ".validate": "newData.isString()" },
+          "target_client": { ".validate": "newData.isString()" },
+          "pmf_blocked": { ".validate": "newData.isBoolean()" },
+          "frame_rate_per_s": { ".validate": "newData.isNumber()" },
+          "status": { ".validate": "newData.isString()" }
+        },
+        "evil_twin": {
+          "evil_twin_ssid": { ".validate": "newData.isString()" },
+          "clients_connected": { ".validate": "newData.isNumber()" },
+          "status": { ".validate": "newData.isString()" },
+          "captive_log": {
+            ".indexOn": ["ts"],
+            ".write": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous') || (!newData.exists() && (auth.token.firebase.sign_in_provider === 'password' || auth.provider === 'password')))"
+          }
+        }
+      },
+      "ble": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+        "hid_status": { ".validate": "newData.isString()" },
+        "pairing_method": { ".validate": "newData.isString()" },
+        "target_os": { ".validate": "newData.isString()" },
+        "payload_status": { ".validate": "newData.isString()" }
+      },
+      "rf": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+        "rf_mode": { ".validate": "newData.isString()" },
+        "channel_nrf24_1": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 125" },
+        "channel_nrf24_2": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 125" },
+        "tx_power_dbm": { ".validate": "newData.isNumber()" },
+        "jam_duration_s": { ".validate": "newData.isNumber()" },
+        "jamming_active": { ".validate": "newData.isBoolean()" },
+        "target_description": { ".validate": "newData.isString() && newData.val().length <= 128" }
+      },
+      "ir": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+        "capture_mode": { ".validate": "newData.isString()" },
+        "replay_status": { ".validate": "newData.isString()" },
+        "tvbgone_index": { ".validate": "newData.isNumber()" },
+        "tvbgone_brand": { ".validate": "newData.isString()" },
+        "total_codes_db": { ".validate": "newData.isNumber()" },
+        "status": { ".validate": "newData.isString()" }
+      },
+      "rfid": {
+        "fuzzer": {
+          ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+          "fuzzer_status": { ".validate": "newData.isString()" },
+          "payload_type": { ".validate": "newData.isString()" },
+          "payload_sequence": { ".validate": "newData.isNumber()" },
+          "payload_hex": { ".validate": "newData.isString() && newData.val().length <= 512" },
+          "payload_length": { ".validate": "newData.isNumber()" }
+        },
+        "victim": {
+          ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || auth.provider === 'anonymous')",
+          "ts_last_heartbeat": { ".validate": "newData.isNumber()" },
+          "last_received_payload_seq": { ".validate": "newData.isNumber()" },
+          "reader_status": { ".validate": "newData.isString() && (newData.val() === 'NORMAL' || newData.val() === 'TIMEOUT' || newData.val() === 'ERROR')" }
+        }
+      }
+    }
+  }
+}

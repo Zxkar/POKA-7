@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "733573975232",
+    "firebase_url": "https://poka7-research-707-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "poka7-research-707",
+    "storage_bucket": "poka7-research-707.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:733573975232:android:4270eb7dbb80dd1ab17125",
+        "android_client_info": {
+          "package_name": "id.ac.poka7.poka7_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALrUPwLJZCGzdJ-K6Q8LAc8GKuSIaE6Oc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
